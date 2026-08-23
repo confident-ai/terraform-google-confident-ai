@@ -64,7 +64,7 @@ variable "confident_master_ipv4_cidr_block" {
 # --- Cluster ---
 variable "confident_kubernetes_version" {
   type    = string
-  default = "1.34"
+  default = "1.35"
 }
 
 variable "confident_public_gke" {

@@ -88,7 +88,7 @@ variable "confident_create_private_service_connection" {
 # --- GKE cluster (always created) ---
 variable "confident_kubernetes_version" {
   type    = string
-  default = "1.34"
+  default = "1.35"
 }
 
 variable "confident_public_gke" {
