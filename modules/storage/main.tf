@@ -214,5 +214,9 @@ resource "google_redis_instance" "this" {
   connect_mode       = "PRIVATE_SERVICE_ACCESS"
   labels             = var.confident_tags
 
+  redis_configs = {
+    maxmemory-policy = "noeviction"
+  }
+
   depends_on = [google_service_networking_connection.psa]
 }
