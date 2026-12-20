@@ -22,6 +22,7 @@ module "gke" {
   confident_master_ipv4_cidr_block  = var.confident_master_ipv4_cidr_block
   confident_kubernetes_version      = var.confident_kubernetes_version
   confident_public_gke              = var.confident_public_gke
+  confident_public_access_cidrs     = var.confident_public_access_cidrs
   confident_gke_admin_user          = var.confident_gke_admin_user
   confident_gke_deletion_protection = var.confident_gke_deletion_protection
   confident_node_machine_type       = var.confident_node_machine_type

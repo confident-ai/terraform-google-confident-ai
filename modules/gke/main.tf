@@ -43,9 +43,9 @@ module "gke" {
   master_ipv4_cidr_block  = var.confident_master_ipv4_cidr_block
 
   master_authorized_networks = var.confident_public_gke ? [
-    {
-      cidr_block   = "0.0.0.0/0"
-      display_name = "all"
+    for cidr in var.confident_public_access_cidrs : {
+      cidr_block   = cidr
+      display_name = cidr == "0.0.0.0/0" ? "all" : cidr
     }
   ] : []
 
