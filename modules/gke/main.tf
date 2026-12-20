@@ -61,7 +61,7 @@ module "gke" {
   service_account          = google_service_account.node.email
   remove_default_node_pool = true
   initial_node_count       = 1
-  deletion_protection      = false
+  deletion_protection      = var.confident_gke_deletion_protection
 
   node_pools = [
     {

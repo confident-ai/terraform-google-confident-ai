@@ -72,6 +72,12 @@ variable "confident_public_gke" {
   default = false
 }
 
+variable "confident_gke_deletion_protection" {
+  description = "Refuse to destroy the GKE cluster. Set false before an intentional teardown."
+  type        = bool
+  default     = true
+}
+
 variable "confident_gke_admin_user" {
   description = "Optional user granted roles/container.admin."
   type        = string
