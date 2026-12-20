@@ -61,6 +61,6 @@ output "redis_url" {
 }
 
 output "helm_values" {
-  description = "Ready-to-paste Helm values (DATABASE_URL comes from the sensitive database_url output)."
-  value       = module.storage.helm_values
+  description = "Helm values for everything this module provisions, as YAML. Holds no secrets: DATABASE_URL comes from the sensitive database_url output."
+  value       = yamlencode(local.helm_values)
 }

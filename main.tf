@@ -1,5 +1,76 @@
 locals {
   create_function = var.confident_code_executor_enabled
+
+  helm_values = merge(
+    {
+      serviceAccount = {
+        create = true
+        name   = var.confident_service_account_name
+        annotations = {
+          "iam.gke.io/gcp-service-account" = module.storage.app_service_account_email
+        }
+      }
+      config = {
+        cloudProvider = "GCP"
+      }
+      storage = merge(
+        {
+          testCasesBucket = module.storage.test_cases_bucket
+          payloadsBucket  = module.storage.payloads_bucket
+          gcp = {
+            projectId = var.confident_gcp_project_id
+            region    = var.confident_gcp_region
+          }
+        },
+        var.confident_exports_bucket_enabled ? { exportsBucket = module.storage.exports_bucket } : {},
+        var.confident_ingestion_bucket_enabled ? { ingestionBucket = module.storage.ingestion_bucket } : {},
+      )
+    },
+    var.confident_managed_redis_enabled ? {
+      redis = {
+        internal    = false
+        externalUrl = module.storage.redis_url
+      }
+    } : {},
+    local.create_function ? {
+      codeExecutor = {
+        provider = "GCP_CLOUD_FUNCTIONS"
+        gcp = {
+          functionUrl = module.function[0].service_url
+        }
+      }
+    } : {},
+    var.confident_create_secret_manager ? {
+      secrets = {
+        externalSecrets = {
+          enabled     = true
+          provider    = "gcpsm"
+          createStore = true
+          remoteKey   = module.storage.secret_manager_secret_id
+          serviceAccountRef = {
+            name      = var.confident_eso_service_account_name
+            namespace = var.confident_service_account_namespace
+          }
+          gcp = {
+            projectId       = var.confident_gcp_project_id
+            clusterLocation = var.confident_gcp_region
+            clusterName     = module.gke.cluster_name
+          }
+        }
+      }
+    } : {},
+    var.confident_clickhouse_backup_bucket_enabled ? {
+      clickhouse = {
+        backup = {
+          enabled  = true
+          provider = "gcs"
+          gcs = {
+            bucket = module.storage.clickhouse_backup_bucket
+          }
+        }
+      }
+    } : {},
+  )
 }
 
 module "gke" {
