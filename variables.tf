@@ -232,6 +232,11 @@ variable "confident_ingestion_bucket_expiration_days" {
   description = "Days after which objects left in the ingestion bucket are deleted."
   type        = number
   default     = 1
+
+  validation {
+    condition     = var.confident_ingestion_bucket_expiration_days >= 1
+    error_message = "confident_ingestion_bucket_expiration_days must be at least 1."
+  }
 }
 
 variable "confident_clickhouse_backup_bucket_enabled" {
