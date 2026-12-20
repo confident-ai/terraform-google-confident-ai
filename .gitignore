@@ -31,6 +31,8 @@ terraform.rc
 
 # hcl 
 *.hcl
+!.tflint.hcl
+!tests/*.tftest.hcl
 
 # macOS
 .DS_Store
