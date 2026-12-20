@@ -10,7 +10,16 @@ locals {
     var.confident_clickhouse_backup_bucket_enabled ? {
       clickhouse_backup = "${local.name}-${var.confident_clickhouse_backup_bucket_name}-bucket"
     } : {},
+    var.confident_exports_bucket_enabled ? {
+      exports = "${local.name}-${var.confident_exports_bucket}-${local.bucket_suffix}-bucket"
+    } : {},
+    var.confident_ingestion_bucket_enabled ? {
+      ingestion = "${local.name}-${var.confident_ingestion_bucket}-${local.bucket_suffix}-bucket"
+    } : {},
   )
+
+  create_bucket_suffix = var.confident_exports_bucket_enabled || var.confident_ingestion_bucket_enabled
+  bucket_suffix        = one(random_id.bucket_suffix[*].hex)
 
   app_sa_account = "${var.confident_application_code}-${var.confident_environment_code}-app-sa"
   eso_sa_account = "${var.confident_application_code}-${var.confident_environment_code}-eso-sa"
@@ -91,6 +100,11 @@ resource "google_sql_user" "this" {
   project  = var.confident_gcp_project_id
   instance = google_sql_database_instance.this.name
   password = local.postgres_password
+}
+
+resource "random_id" "bucket_suffix" {
+  count       = local.create_bucket_suffix ? 1 : 0
+  byte_length = 3
 }
 
 resource "google_storage_bucket" "this" {

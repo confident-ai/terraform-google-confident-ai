@@ -12,6 +12,14 @@ output "payloads_bucket" {
   value = google_storage_bucket.this["payloads"].name
 }
 
+output "exports_bucket" {
+  value = try(google_storage_bucket.this["exports"].name, null)
+}
+
+output "ingestion_bucket" {
+  value = try(google_storage_bucket.this["ingestion"].name, null)
+}
+
 output "clickhouse_backup_bucket" {
   value = try(google_storage_bucket.this["clickhouse_backup"].name, null)
 }

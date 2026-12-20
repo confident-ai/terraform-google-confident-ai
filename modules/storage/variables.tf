@@ -113,6 +113,28 @@ variable "confident_payloads_bucket" {
   default = "payloads"
 }
 
+variable "confident_exports_bucket_enabled" {
+  description = "Create the bucket that holds generated exports (traces, conversations, audit logs)."
+  type        = bool
+  default     = true
+}
+
+variable "confident_exports_bucket" {
+  type    = string
+  default = "exports"
+}
+
+variable "confident_ingestion_bucket_enabled" {
+  description = "Create the bucket the API stages incoming traces in before the ingestion worker stores them."
+  type        = bool
+  default     = true
+}
+
+variable "confident_ingestion_bucket" {
+  type    = string
+  default = "ingestion"
+}
+
 variable "confident_clickhouse_backup_bucket_enabled" {
   type    = bool
   default = false
