@@ -186,6 +186,36 @@ variable "confident_payloads_bucket" {
   default = "payloads"
 }
 
+variable "confident_exports_bucket_enabled" {
+  description = "Create the bucket that holds generated exports (traces, conversations, audit logs)."
+  type        = bool
+  default     = true
+}
+
+variable "confident_exports_bucket" {
+  description = "Name part of the exports bucket. A random suffix keeps the full name globally unique."
+  type        = string
+  default     = "exports"
+}
+
+variable "confident_ingestion_bucket_enabled" {
+  description = "Create the bucket the API stages incoming traces in before the ingestion worker stores them."
+  type        = bool
+  default     = true
+}
+
+variable "confident_ingestion_bucket" {
+  description = "Name part of the ingestion bucket. A random suffix keeps the full name globally unique."
+  type        = string
+  default     = "ingestion"
+}
+
+variable "confident_ingestion_bucket_expiration_days" {
+  description = "Days after which objects left in the ingestion bucket are deleted."
+  type        = number
+  default     = 1
+}
+
 variable "confident_clickhouse_backup_bucket_enabled" {
   type    = bool
   default = false

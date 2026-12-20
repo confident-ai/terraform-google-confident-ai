@@ -21,6 +21,16 @@ output "payloads_bucket" {
   value = module.storage.payloads_bucket
 }
 
+output "exports_bucket" {
+  description = "Helm storage.exportsBucket (null when disabled)."
+  value       = module.storage.exports_bucket
+}
+
+output "ingestion_bucket" {
+  description = "Helm storage.ingestionBucket (null when disabled)."
+  value       = module.storage.ingestion_bucket
+}
+
 output "clickhouse_backup_bucket" {
   value = module.storage.clickhouse_backup_bucket
 }
