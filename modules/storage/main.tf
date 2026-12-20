@@ -119,6 +119,30 @@ resource "google_storage_bucket" "this" {
   versioning {
     enabled = true
   }
+
+  dynamic "lifecycle_rule" {
+    for_each = each.key == "ingestion" ? [var.confident_ingestion_bucket_expiration_days] : []
+    content {
+      condition {
+        age = lifecycle_rule.value
+      }
+      action {
+        type = "Delete"
+      }
+    }
+  }
+
+  dynamic "lifecycle_rule" {
+    for_each = each.key == "ingestion" ? [var.confident_ingestion_bucket_expiration_days] : []
+    content {
+      condition {
+        days_since_noncurrent_time = lifecycle_rule.value
+      }
+      action {
+        type = "Delete"
+      }
+    }
+  }
 }
 
 resource "google_service_account" "app" {
