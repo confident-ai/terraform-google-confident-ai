@@ -93,8 +93,9 @@ variable "confident_cloudsql_backup_retention_period" {
 }
 
 variable "confident_cloudsql_deletion_protection" {
-  type    = bool
-  default = false
+  description = "Refuse to destroy the Cloud SQL instance. Set false before an intentional teardown."
+  type        = bool
+  default     = true
 }
 
 variable "confident_psql_availability_type" {
