@@ -72,6 +72,23 @@ variable "confident_public_gke" {
   default = false
 }
 
+variable "confident_gke_deletion_protection" {
+  description = "Refuse to destroy the GKE cluster. Set false before an intentional teardown."
+  type        = bool
+  default     = true
+}
+
+variable "confident_public_access_cidrs" {
+  description = "CIDRs allowed to reach the public GKE control plane when confident_public_gke=true."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+
+  validation {
+    condition     = alltrue([for cidr in var.confident_public_access_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "Every entry in confident_public_access_cidrs must be a valid CIDR block."
+  }
+}
+
 variable "confident_gke_admin_user" {
   description = "Optional user granted roles/container.admin."
   type        = string

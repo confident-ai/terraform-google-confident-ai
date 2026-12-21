@@ -10,7 +10,16 @@ locals {
     var.confident_clickhouse_backup_bucket_enabled ? {
       clickhouse_backup = "${local.name}-${var.confident_clickhouse_backup_bucket_name}-bucket"
     } : {},
+    var.confident_exports_bucket_enabled ? {
+      exports = "${local.name}-${var.confident_exports_bucket}-${local.bucket_suffix}-bucket"
+    } : {},
+    var.confident_ingestion_bucket_enabled ? {
+      ingestion = "${local.name}-${var.confident_ingestion_bucket}-${local.bucket_suffix}-bucket"
+    } : {},
   )
+
+  create_bucket_suffix = var.confident_exports_bucket_enabled || var.confident_ingestion_bucket_enabled
+  bucket_suffix        = one(random_id.bucket_suffix[*].hex)
 
   app_sa_account = "${var.confident_application_code}-${var.confident_environment_code}-app-sa"
   eso_sa_account = "${var.confident_application_code}-${var.confident_environment_code}-eso-sa"
@@ -93,6 +102,11 @@ resource "google_sql_user" "this" {
   password = local.postgres_password
 }
 
+resource "random_id" "bucket_suffix" {
+  count       = local.create_bucket_suffix ? 1 : 0
+  byte_length = 3
+}
+
 resource "google_storage_bucket" "this" {
   for_each                    = local.buckets
   name                        = each.value
@@ -104,6 +118,30 @@ resource "google_storage_bucket" "this" {
 
   versioning {
     enabled = true
+  }
+
+  dynamic "lifecycle_rule" {
+    for_each = each.key == "ingestion" ? [var.confident_ingestion_bucket_expiration_days] : []
+    content {
+      condition {
+        age = lifecycle_rule.value
+      }
+      action {
+        type = "Delete"
+      }
+    }
+  }
+
+  dynamic "lifecycle_rule" {
+    for_each = each.key == "ingestion" ? [var.confident_ingestion_bucket_expiration_days] : []
+    content {
+      condition {
+        days_since_noncurrent_time = lifecycle_rule.value
+      }
+      action {
+        type = "Delete"
+      }
+    }
   }
 }
 
@@ -175,6 +213,10 @@ resource "google_redis_instance" "this" {
   authorized_network = var.confident_network_id
   connect_mode       = "PRIVATE_SERVICE_ACCESS"
   labels             = var.confident_tags
+
+  redis_configs = {
+    maxmemory-policy = "noeviction"
+  }
 
   depends_on = [google_service_networking_connection.psa]
 }

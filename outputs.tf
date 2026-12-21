@@ -1,5 +1,6 @@
 output "cluster_name" {
-  value = module.gke.cluster_name
+  description = "GKE cluster name."
+  value       = module.gke.cluster_name
 }
 
 output "configure_kubectl" {
@@ -14,15 +15,28 @@ output "database_url" {
 }
 
 output "test_cases_bucket" {
-  value = module.storage.test_cases_bucket
+  description = "Helm storage.testCasesBucket."
+  value       = module.storage.test_cases_bucket
 }
 
 output "payloads_bucket" {
-  value = module.storage.payloads_bucket
+  description = "Helm storage.payloadsBucket."
+  value       = module.storage.payloads_bucket
+}
+
+output "exports_bucket" {
+  description = "Helm storage.exportsBucket (null when disabled)."
+  value       = module.storage.exports_bucket
+}
+
+output "ingestion_bucket" {
+  description = "Helm storage.ingestionBucket (null when disabled)."
+  value       = module.storage.ingestion_bucket
 }
 
 output "clickhouse_backup_bucket" {
-  value = module.storage.clickhouse_backup_bucket
+  description = "Helm clickhouse.backup.gcs.bucket (null when disabled)."
+  value       = module.storage.clickhouse_backup_bucket
 }
 
 output "app_service_account_email" {
@@ -51,6 +65,6 @@ output "redis_url" {
 }
 
 output "helm_values" {
-  description = "Ready-to-paste Helm values (DATABASE_URL comes from the sensitive database_url output)."
-  value       = module.storage.helm_values
+  description = "Helm values for everything this module provisions, as YAML. Holds no secrets: DATABASE_URL comes from the sensitive database_url output."
+  value       = yamlencode(local.helm_values)
 }

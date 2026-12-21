@@ -43,9 +43,9 @@ module "gke" {
   master_ipv4_cidr_block  = var.confident_master_ipv4_cidr_block
 
   master_authorized_networks = var.confident_public_gke ? [
-    {
-      cidr_block   = "0.0.0.0/0"
-      display_name = "all"
+    for cidr in var.confident_public_access_cidrs : {
+      cidr_block   = cidr
+      display_name = cidr == "0.0.0.0/0" ? "all" : cidr
     }
   ] : []
 
@@ -61,7 +61,7 @@ module "gke" {
   service_account          = google_service_account.node.email
   remove_default_node_pool = true
   initial_node_count       = 1
-  deletion_protection      = false
+  deletion_protection      = var.confident_gke_deletion_protection
 
   node_pools = [
     {

@@ -93,8 +93,9 @@ variable "confident_cloudsql_backup_retention_period" {
 }
 
 variable "confident_cloudsql_deletion_protection" {
-  type    = bool
-  default = false
+  description = "Refuse to destroy the Cloud SQL instance. Set false before an intentional teardown."
+  type        = bool
+  default     = true
 }
 
 variable "confident_psql_availability_type" {
@@ -111,6 +112,39 @@ variable "confident_test_cases_bucket" {
 variable "confident_payloads_bucket" {
   type    = string
   default = "payloads"
+}
+
+variable "confident_exports_bucket_enabled" {
+  description = "Create the bucket that holds generated exports (traces, conversations, audit logs)."
+  type        = bool
+  default     = true
+}
+
+variable "confident_exports_bucket" {
+  type    = string
+  default = "exports"
+}
+
+variable "confident_ingestion_bucket_enabled" {
+  description = "Create the bucket the API stages incoming traces in before the ingestion worker stores them."
+  type        = bool
+  default     = true
+}
+
+variable "confident_ingestion_bucket" {
+  type    = string
+  default = "ingestion"
+}
+
+variable "confident_ingestion_bucket_expiration_days" {
+  description = "Days after which objects left in the ingestion bucket are deleted."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.confident_ingestion_bucket_expiration_days >= 1
+    error_message = "confident_ingestion_bucket_expiration_days must be at least 1."
+  }
 }
 
 variable "confident_clickhouse_backup_bucket_enabled" {
